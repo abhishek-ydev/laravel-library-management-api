@@ -1,0 +1,591 @@
+{
+	"info": {
+		"_postman_id": "library-api-collection",
+		"name": "Library Management API",
+		"description": "Complete API collection for the Library Management System.\n\nSetup:\n1. Run the Register or Login request first to get a token\n2. The token is automatically saved to the collection variable\n3. All authenticated requests will use this token\n\nDefault credentials:\n- Admin: admin@library.test / password\n- Member 1: member1@library.test / password\n- Member 2: member2@library.test / password",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Authentication endpoints — register, login, logout",
+			"item": [
+				{
+					"name": "Register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    pm.test('User registered successfully', function () {",
+									"        pm.expect(jsonData.message).to.eql('User registered successfully.');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"New Member\",\n    \"email\": \"newmember@library.test\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						},
+						"description": "Register a new user. Role defaults to 'member'. Returns a Sanctum token."
+					},
+					"response": [
+						{
+							"name": "201 - User Registered",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"message\": \"User registered successfully.\",\n    \"user\": {\n        \"name\": \"New Member\",\n        \"email\": \"newmember@library.test\",\n        \"role\": \"member\",\n        \"updated_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"created_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"id\": 4\n    },\n    \"token\": \"1|abc123tokenhere\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Login (Admin)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    pm.test('Login successful', function () {",
+									"        pm.expect(jsonData.message).to.eql('Login successful.');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@library.test\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Login as admin user. Token is automatically saved to collection variable."
+					},
+					"response": [
+						{
+							"name": "200 - Login Successful",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Login successful.\",\n    \"user\": {\n        \"id\": 1,\n        \"name\": \"Admin User\",\n        \"email\": \"admin@library.test\",\n        \"role\": \"admin\"\n    },\n    \"token\": \"2|xyz789tokenhere\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Login (Member)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    pm.test('Login successful', function () {",
+									"        pm.expect(jsonData.message).to.eql('Login successful.');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"member1@library.test\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Login as member user. Token is automatically saved to collection variable."
+					},
+					"response": [
+						{
+							"name": "200 - Login Successful",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Login successful.\",\n    \"user\": {\n        \"id\": 2,\n        \"name\": \"Alice Johnson\",\n        \"email\": \"member1@library.test\",\n        \"role\": \"member\"\n    },\n    \"token\": \"3|def456tokenhere\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": ["{{base_url}}"],
+							"path": ["logout"]
+						},
+						"description": "Logout and revoke the current access token."
+					},
+					"response": [
+						{
+							"name": "200 - Logged Out",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Logged out successfully.\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Books",
+			"description": "Book management endpoints — CRUD operations (admin) and listing (all authenticated)",
+			"item": [
+				{
+					"name": "List Books",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/books",
+							"host": ["{{base_url}}"],
+							"path": ["books"],
+							"query": [
+								{
+									"key": "search",
+									"value": "gatsby",
+									"disabled": true
+								},
+								{
+									"key": "category",
+									"value": "Fiction",
+									"disabled": true
+								}
+							]
+						},
+						"description": "List all books. Supports optional query parameters:\n- `search`: searches title and author\n- `category`: filter by exact category match\n\nEnable the query params to test filtering."
+					},
+					"response": [
+						{
+							"name": "200 - Books Listed",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"title\": \"The Great Gatsby\",\n            \"author\": \"F. Scott Fitzgerald\",\n            \"category\": \"Fiction\",\n            \"total_quantity\": 5,\n            \"available_quantity\": 4,\n            \"status\": \"available\",\n            \"created_at\": \"2024-01-15T10:00:00.000000Z\",\n            \"updated_at\": \"2024-01-15T10:00:00.000000Z\"\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "List Books (Search)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/books?search=gatsby",
+							"host": ["{{base_url}}"],
+							"path": ["books"],
+							"query": [
+								{
+									"key": "search",
+									"value": "gatsby"
+								}
+							]
+						},
+						"description": "Search books by title or author."
+					},
+					"response": []
+				},
+				{
+					"name": "List Books (Filter by Category)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/books?category=Technology",
+							"host": ["{{base_url}}"],
+							"path": ["books"],
+							"query": [
+								{
+									"key": "category",
+									"value": "Technology"
+								}
+							]
+						},
+						"description": "Filter books by category."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Book (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"The Pragmatic Programmer\",\n    \"author\": \"David Thomas & Andrew Hunt\",\n    \"category\": \"Technology\",\n    \"total_quantity\": 3,\n    \"available_quantity\": 3\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/books",
+							"host": ["{{base_url}}"],
+							"path": ["books"]
+						},
+						"description": "Create a new book. Admin only. Login as admin first."
+					},
+					"response": [
+						{
+							"name": "201 - Book Created",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"message\": \"Book created successfully.\",\n    \"data\": {\n        \"title\": \"The Pragmatic Programmer\",\n        \"author\": \"David Thomas & Andrew Hunt\",\n        \"category\": \"Technology\",\n        \"total_quantity\": 3,\n        \"available_quantity\": 3,\n        \"status\": \"available\",\n        \"updated_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"created_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"id\": 11\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Book (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"The Great Gatsby (Revised Edition)\",\n    \"total_quantity\": 6,\n    \"available_quantity\": 5\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/books/1",
+							"host": ["{{base_url}}"],
+							"path": ["books", "1"]
+						},
+						"description": "Update an existing book. Admin only. Supports partial updates."
+					},
+					"response": [
+						{
+							"name": "200 - Book Updated",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Book updated successfully.\",\n    \"data\": {\n        \"id\": 1,\n        \"title\": \"The Great Gatsby (Revised Edition)\",\n        \"author\": \"F. Scott Fitzgerald\",\n        \"category\": \"Fiction\",\n        \"total_quantity\": 6,\n        \"available_quantity\": 5,\n        \"status\": \"available\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Delete Book (Admin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/books/1",
+							"host": ["{{base_url}}"],
+							"path": ["books", "1"]
+						},
+						"description": "Delete a book. Admin only."
+					},
+					"response": [
+						{
+							"name": "200 - Book Deleted",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Book deleted successfully.\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Borrowing",
+			"description": "Book borrowing and returning endpoints",
+			"item": [
+				{
+					"name": "Borrow a Book (Member)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/borrow/1",
+							"host": ["{{base_url}}"],
+							"path": ["borrow", "1"]
+						},
+						"description": "Borrow a book by book ID. Member only.\n- Validates available_quantity > 0\n- Sets due_at to 14 days from now\n- Decrements available_quantity"
+					},
+					"response": [
+						{
+							"name": "201 - Book Borrowed",
+							"status": "Created",
+							"code": 201,
+							"body": "{\n    \"message\": \"Book borrowed successfully. Due date: 2024-01-29\",\n    \"data\": {\n        \"id\": 4,\n        \"user_id\": 2,\n        \"book_id\": 1,\n        \"borrowed_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"due_at\": \"2024-01-29T10:00:00.000000Z\",\n        \"returned_at\": null,\n        \"status\": \"active\",\n        \"user\": { \"id\": 2, \"name\": \"Alice Johnson\" },\n        \"book\": { \"id\": 1, \"title\": \"The Great Gatsby\" }\n    }\n}"
+						},
+						{
+							"name": "422 - Book Unavailable",
+							"status": "Unprocessable Entity",
+							"code": 422,
+							"body": "{\n    \"message\": \"This book is currently unavailable. All copies have been borrowed.\",\n    \"errors\": {\n        \"book\": [\"This book is currently unavailable. All copies have been borrowed.\"]\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "Return a Book (Member)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/return/1",
+							"host": ["{{base_url}}"],
+							"path": ["return", "1"]
+						},
+						"description": "Return a borrowed book by borrow record ID. Member only, own record only.\n- Increments available_quantity\n- Sets returned_at and status = returned"
+					},
+					"response": [
+						{
+							"name": "200 - Book Returned",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"message\": \"Book returned successfully.\",\n    \"data\": {\n        \"id\": 1,\n        \"user_id\": 2,\n        \"book_id\": 1,\n        \"borrowed_at\": \"2024-01-10T10:00:00.000000Z\",\n        \"due_at\": \"2024-01-24T10:00:00.000000Z\",\n        \"returned_at\": \"2024-01-15T10:00:00.000000Z\",\n        \"status\": \"returned\"\n    }\n}"
+						}
+					]
+				},
+				{
+					"name": "My Borrows",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/my-borrows",
+							"host": ["{{base_url}}"],
+							"path": ["my-borrows"]
+						},
+						"description": "Get the authenticated user's borrow history. Any authenticated user."
+					},
+					"response": [
+						{
+							"name": "200 - Borrow History",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 2,\n            \"book_id\": 1,\n            \"borrowed_at\": \"2024-01-10T10:00:00.000000Z\",\n            \"due_at\": \"2024-01-24T10:00:00.000000Z\",\n            \"returned_at\": null,\n            \"status\": \"active\",\n            \"book\": {\n                \"id\": 1,\n                \"title\": \"The Great Gatsby\",\n                \"author\": \"F. Scott Fitzgerald\"\n            }\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "All Borrows (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/borrows",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "borrows"],
+							"query": [
+								{
+									"key": "status",
+									"value": "active",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get all borrow records. Admin only.\nOptional query parameter: `status` (active, returned, overdue)"
+					},
+					"response": [
+						{
+							"name": "200 - All Borrow Records",
+							"status": "OK",
+							"code": 200,
+							"body": "{\n    \"data\": [\n        {\n            \"id\": 1,\n            \"user_id\": 2,\n            \"book_id\": 1,\n            \"borrowed_at\": \"2024-01-10T10:00:00.000000Z\",\n            \"due_at\": \"2024-01-24T10:00:00.000000Z\",\n            \"returned_at\": null,\n            \"status\": \"active\",\n            \"user\": { \"id\": 2, \"name\": \"Alice Johnson\" },\n            \"book\": { \"id\": 1, \"title\": \"The Great Gatsby\" }\n        }\n    ]\n}"
+						}
+					]
+				},
+				{
+					"name": "All Borrows - Filter by Status (Admin)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/borrows?status=active",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "borrows"],
+							"query": [
+								{
+									"key": "status",
+									"value": "active"
+								}
+							]
+						},
+						"description": "Get all borrow records filtered by status. Admin only."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
